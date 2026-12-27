@@ -1,0 +1,46 @@
+{
+  "name": "dsh-prompt-manager",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "DSH 独立插件：在左侧边栏直接查看和编辑系统提示词与工具声明，支持 PTC / 非 PTC 双模式预设、预设继承和会话级预设切换。",
+  "main": "./lib/index.js",
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.3.0-rc.5 <0.5.0"
+  },
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "icon": "icon.svg",
+  "scripts": {
+    "pack": "npm pack"
+  },
+  "license": "MIT",
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

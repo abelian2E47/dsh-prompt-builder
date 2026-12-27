@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Prompt & SDK Manager",
+    "description": "View and edit system prompts and SDK/native tool declarations directly from the sidebar, with dual PTC/native presets and per-session preset selection."
+  }
+}

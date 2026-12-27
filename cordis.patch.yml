@@ -1,0 +1,5 @@
+# dsh-prompt-manager: one host row implementing the plugin itself.
+# It does not patch DSH sources or other plugins.
+- insert:
+    - id: prompt-manager
+      name: dsh-prompt-manager
