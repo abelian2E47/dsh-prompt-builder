@@ -1,12 +1,12 @@
 # dsh-prompt-manager
 
-**面向 DeepSeek Harness (DSH) Desktop 的系统提示词与工具声明工作台。**
+**面向 DeepSeek Harness (DSH) Desktop 的系统提示词、工具声明与 Skill 说明工作台。**
 
-![version](https://img.shields.io/badge/version-0.4.0-blue)
+![version](https://img.shields.io/badge/version-0.5.0-blue)
 ![DSH Desktop](https://img.shields.io/badge/DSH%20Desktop-%E2%89%A50.4.0--rc.2%20%3C0.5.0-4f46e5)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-`dsh-prompt-manager` 是一个独立的 Cordis 插件。它在 DSH Desktop 左侧边栏提供“提示词与 SDK”入口，让你无需先创建或选择会话，就能直接查看、对比和裁剪实际注入模型的系统提示词、PTC SDK 声明与 Native 原生工具声明。插件不修改 DSH 源码，也不接管工具执行、权限与审批。
+`dsh-prompt-manager` 是一个独立的 Cordis 插件。它在 DSH Desktop 左侧边栏提供“提示词与 SDK”入口，让你无需先创建或选择会话，就能直接查看、对比和裁剪实际注入模型的系统提示词、PTC SDK 声明与 Native 原生工具声明，并管理注入模型的 Skill 说明目录。插件不修改 DSH 源码，也不接管工具执行、权限与审批。
 
 仓库地址：<https://github.com/abelian2E47/dsh-prompt-builder>
 
@@ -15,9 +15,9 @@
 ### 无会话实时预览
 
 - 直接调用官方 `ctx.systemPrompt.assemble()`，无需创建会话即可读取当前系统提示词与工具声明。
-- 并排展示“原生组装”与“当前注入”的完整提示词和字符数，裁剪效果一目了然。
+- 并排展示“原生组装”与“当前注入”的完整提示词和 Token 数，裁剪效果一目了然。
 - 自动解析当前 PTC / Native 预设作用域，打开面板或修改预设草稿时自动刷新。
-- Token 数为粗估，仅用于横向比较，不代表宿主的实际计费口径。
+- Token 数使用 gpt-tokenizer 的 o200k_base（GPT-4o / GPT-4.1 / GPT-5 通用）BPE 编码实际分词计数；与宿主实际模型分词可能略有差异，也不代表计费口径。
 - 预览不会创建会话、不会追加系统消息、不会调用模型；预览快照只保存在 Host 内存中。
 
 ### 系统提示词编辑
@@ -25,9 +25,16 @@
 - 按来源分组展示段落（内置段使用参考包名，其他段按段名前缀与 MCP 名称推断），支持搜索、按分组筛选，以及“仅修改 / 仅注入”过滤。
 - 段落与分组均可一键启用 / 禁用；受保护段（安全、权限、策略、身份、运行时协议、`complete`、`retire`、`tools:sdk` 等）保持只读，避免破坏运行协议。
 - 任意普通段都可展开改写注入文本，修改写入当前预设；可随时恢复插件原文。
-- 支持按字符量升序 / 降序调整注入顺序。排序只作用于实际注入的非空可编辑段，受保护段、空段与追加段保持原位。
+- 支持按 Token 数升序 / 降序调整注入顺序。排序只作用于实际注入的非空可编辑段，受保护段、空段与追加段保持原位。
 - “运行时上下文”以只读方式单独展示，本插件不改写。
 - “追加提示词”会作为 `prompt-manager:custom-prompt` 固定在系统提示词末尾，原样追加，不参与排序与变量插值，最大 24,000 字符。
+
+### Skill 说明管理
+
+- 读取官方 `ctx.skills` 注册表的 Skill 目录，按来源分组展示名称、说明、提供方、模型 / 用户可调用性与目录 Token 数。
+- 每个预设可关闭 / 启用 Skill、改写目录说明、调整 `<available_skills>` 目录顺序；改写只作用于注入模型的目录说明，不修改 SKILL.md 正文。
+- 会话内通过包装 Skill 注册表生效：被关闭的 Skill 从目录移除，`skill` 工具与 `/name` 调用也不可用；说明改写和顺序按该会话使用的预设解析，并随预设保存。
+- 目录 Token 按 tool-skill 默认 500 字符描述上限与初始目录模板计算；宿主修改过 `catalogDescriptionMaxLength` 或历史中已有目录替换时，以实际目录为准。无会话预览按宿主默认工作目录发现项目 Skill。
 
 ### 一套预设，两种模式
 
@@ -37,8 +44,8 @@
 | --- | --- | --- |
 | 作用对象 | 系统提示词中的 `tools:sdk` 声明文本 | 注入模型的原生工具 schema |
 | 可控项 | 每个工具的 说明 / 参数类型 / 返回类型 | 每个工具的 说明 / 参数类型 |
-| 排序 | 按裁剪后的每个工具 SDK 块字符数 | 按投影后的原生 schema 字符数 |
-| 统计 | 当前模式下的声明总字符数、绑定工具数、Token 粗估 | 同左 |
+| 排序 | 按裁剪后的每个工具 SDK 块 Token 数 | 按投影后的原生 schema Token 数 |
+| 统计 | 当前模式下的声明总 Token 数、绑定工具数、分词器口径 | 同左 |
 
 - 系统提示词的段落开关、改写、排序与追加提示词由两种模式共用。
 - PTC 模式兼容旧版 `ToolArgsMap` / `ToolOutputMap` 与 0.4 的逐工具签名格式；遇到未知格式时保持原文，并在界面给出原因。
@@ -65,7 +72,7 @@
 
 ### 诊断与数据安全
 
-- “诊断与会话”页展示当前模式、预设来源、作用域、快照时间、SDK 状态、可见工具数、段落数与 Token 粗估，以及当前草稿与原生组装的段落差异。
+- “诊断与会话”页展示当前模式、预设来源、作用域、快照时间、SDK 状态、可见工具数、段落数、Token 统计与分词器口径，以及当前草稿与原生组装的段落差异。
 - 列出会话级预设覆盖，并为当前活跃会话标注“运行中”，可集中清理。
 - 说明改写 / 撤回的生效方式：下一轮会追加官方的撤回或替换通知，旧文本保留在历史中直到压缩重建；新会话直接使用调整后的文本。
 - 配置保存在当前 profile 目录下的 `dsh-prompt-manager.json`（无 profile 目录时回退到 `~/.dsh/dsh-prompt-manager.json`）。写入采用临时文件 + 原子替换，并带修订号校验，避免多个窗口互相覆盖。
@@ -74,6 +81,8 @@
 ## 安装
 
 要求：DSH Desktop `>=0.4.0-rc.2 <0.5.0`（主要验证环境为 0.4.0-rc.2），Node.js >= 20。
+
+运行时依赖 `gpt-tokenizer`（纯 JavaScript BPE 分词器，使用 o200k_base 编码）；安装插件时会随 `package.json` 的 dependencies 一起安装。
 
 ```bash
 npm install
@@ -87,7 +96,7 @@ npm pack
 
 1. 点击左侧边栏的“提示词与 SDK”打开工作台。
 2. 在左侧选择预设，或新建一个预设并继承内置模板 / 已有预设。
-3. 在“系统提示词 / SDK 声明（Native 下为原生工具）/ 追加提示词 / 诊断与会话”之间切换，调整段落开关、改写文本、工具声明或注入顺序。
+3. 在“系统提示词 / SDK 声明（Native 下为原生工具）/ Skill 说明 / 追加提示词 / 诊断与会话”之间切换，调整段落开关、改写文本、工具声明、Skill 目录说明或 Token 顺序。
 4. 实时预览会自动刷新；确认效果后点击“保存更改”（`Ctrl / Cmd + S`）。
 5. 需要作为新会话默认时，在左侧点击“设为新会话默认”；只想改当前会话时，使用输入框工具行左侧的预设选框。
 
@@ -103,7 +112,7 @@ npm pack
 - 本插件只调整注入模型的提示词文本与工具声明，不改变工具的执行逻辑、权限、审批、沙箱与安全策略，这些仍由 DSH 自身管理。
 - 来源分组依据参考包名、段名前缀和 MCP 名称推断，仅用于展示、筛选与分组操作。
 - 受保护段为只读，以避免破坏运行时协议。
-- 字符数与 Token 粗估仅用于比较裁剪前后的规模，实际计费以宿主为准。
+- Token 数按 gpt-tokenizer 的 o200k_base 编码统计，仅用于比较裁剪前后的规模；与宿主实际模型分词和计费可能不同，实际计费以宿主为准。
 - 预览是当前注册表与插件贡献的内存快照，不代表某个已绑定会话的完整历史；历史中旧指令何时消失取决于 DSH 的压缩重建。
 - 配置文件只保存预设与提示词偏好，不包含会话历史或模型文本。
 
@@ -111,9 +120,11 @@ npm pack
 
 - `lib/index.js`：Host 端入口——组装钩子、无会话探测、owner API、快照、历史差异与预设存储。
 - `lib/state.js`：预设校验与迁移、默认预设、带乐观并发的原子存储、导入解析与损坏修复。
-- `lib/sdk.js`：PTC SDK 双格式解析、投影、统计与 Token 估算。
+- `lib/sdk.js`：PTC SDK 双格式解析、投影与 Token 统计。
+- `lib/tokens.js`：gpt-tokenizer（o200k_base）真实分词计数与缓存。
+- `lib/skills.js`：Skill 目录统计、预设级开关 / 说明改写 / 排序，以及 Skill 注册表包装。
 - `lib/native.js`：Native 工具 schema 投影与组装观测。
-- `lib/order.js`：系统提示词段落的字符量排序。
+- `lib/order.js`：系统提示词段落与工具声明的 Token 排序。
 - `lib/sources.js`：来源分组、保护规则与变量渲染。
 - `lib/client.js`：浏览器半侧——侧边栏入口、工作台界面、输入框预设选框。
 - `cordis.patch.yml`、`locale/`、`icon.svg`、`package.json`：插件清单与资源。
@@ -126,7 +137,7 @@ npm install
 npm test
 ```
 
-`npm test` 依次运行 `test/rc2.test.js`、`test/core.test.js` 与 `test/client.test.js`，覆盖实时组装与 Native 投影、PTC 解析与排序、预设迁移、会话默认预设、存储与修复，以及客户端槽位注册。
+`npm test` 依次运行 `test/rc2.test.js`、`test/core.test.js`、`test/skills.test.js` 与 `test/client.test.js`，覆盖实时组装与 Native 投影、PTC 解析与 Token 排序、预设迁移、会话默认预设、存储与修复、Skill 目录覆盖与会话生效，以及客户端槽位注册。
 
 ## License
 

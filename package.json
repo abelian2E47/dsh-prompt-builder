@@ -1,12 +1,12 @@
 {
   "name": "dsh-prompt-manager",
-  "version": "0.2.0",
+  "version": "0.5.0",
   "type": "module",
-  "description": "DSH 独立插件：在左侧边栏直接查看和编辑系统提示词与工具声明，支持 PTC / 非 PTC 双模式预设、预设继承和会话级预设切换。",
+  "description": "DSH 独立插件：查看、编辑并按 Token 量排序系统提示词、PTC / Native 工具声明与 Skill 说明，支持双模式预设、会话级切换、诊断与安全修复。",
   "main": "./lib/index.js",
   "engines": {
     "node": ">=20",
-    "dsh": ">=0.3.0-rc.5 <0.5.0"
+    "dsh": ">=0.4.0-rc.2 <0.5.0"
   },
   "exports": {
     ".": "./lib/index.js",
@@ -25,7 +25,8 @@
   ],
   "icon": "icon.svg",
   "scripts": {
-    "pack": "npm pack"
+    "pack": "npm pack",
+    "test": "node test/rc2.test.js && node test/core.test.js && node test/skills.test.js && node test/client.test.js"
   },
   "license": "MIT",
   "dsh": {
@@ -42,5 +43,13 @@
         "@deepseek-ai/dsh-client-ui-conversation"
       ]
     }
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.3.0",
+    "@deepseek-ai/dsh-system-prompt": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-tool-registry-ptc": "0.4.0-rc.2"
+  },
+  "dependencies": {
+    "gpt-tokenizer": "^4.1.2"
   }
 }
